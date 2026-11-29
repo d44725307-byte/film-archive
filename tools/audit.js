@@ -220,6 +220,20 @@ const GRAIN_OK = new Set(['ultra-fine', 'fine', 'medium', 'coarse']);
   console.log(`颗粒分布：${Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(' / ')}`);
 }
 
+// ⑱ 正文残留 markdown 加粗（**...** 没被解析 → 读者会直接看到星号）
+//    2026-11-29 立：gen-article.js 的 figcaption 不过 markdown，图注里写 **加粗** 会原样输出。
+//    生成器已修，这条规则负责「以后任何位置漏解析都能拦住」。
+for (const p of pages) {
+  const s = fs.readFileSync(p, 'utf8');
+  const text = s
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  const m = text.match(/\*\*[^*\n]{1,60}\*\*/);
+  if (m) add('ERROR', p, `正文残留 markdown 加粗：${m[0].slice(0, 34)}…（不会被渲染，读者看到的是星号）`);
+}
+
 const errs = issues.filter((i) => i.sev === 'ERROR');
 const warns = issues.filter((i) => i.sev === 'WARN');
 console.log(`扫描 ${pages.length} 个页面`);

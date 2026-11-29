@@ -112,7 +112,8 @@ function block(b) {
     const size = d.length ? ` width="${d[0]}" height="${d[1]}"` : '';
     // 第一张图不懒加载（常是 LCP 元素）并给高优先级
     const load = figNo === 1 ? 'loading="eager" fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
-    return `    <figure class="article-fig">\n      <img src="${img(b.src)}" alt="${b.alt || a.title}"${size} ${load} />\n      ${b.caption ? `<figcaption>${b.caption}</figcaption>` : ''}\n    </figure>`;
+    // caption 也要过 markdown（否则写在图注里的 **加粗** 会原样输出星号，2026-11-29 踩过）
+    return `    <figure class="article-fig">\n      <img src="${img(b.src)}" alt="${b.alt || a.title}"${size} ${load} />\n      ${b.caption ? `<figcaption>${md(b.caption)}</figcaption>` : ''}\n    </figure>`;
   }
   return '';
 }
